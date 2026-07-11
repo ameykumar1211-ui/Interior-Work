@@ -1,0 +1,772 @@
+
+<!DOCTYPE html>
+<html lang="en" class="bg-[#F7F5F0]">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vishwakarma | Masterful Interiors</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- Lenis for Buttery Smooth Scrolling -->
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.39/dist/lenis.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: { 400: '#C5A059', 500: '#A38040' },
+                        cream: { 100: '#FFFFFF', 400: '#F7F5F0', 600: '#E8E4D9' },
+                        espresso: { 900: '#1A1816', 800: '#2C2A28', 600: '#4A4641' }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['Montserrat', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Resets & Lenis Scroll */
+        html.lenis { height: auto; }
+        .lenis.lenis-smooth { scroll-behavior: auto !important; }
+        .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+        .lenis.lenis-stopped { overflow: hidden; }
+        .lenis.lenis-scrolling iframe { pointer-events: none; }
+        
+        body {
+            background-color: #F7F5F0;
+            color: #2C2A28;
+            overflow-x: hidden;
+            scrollbar-width: none; 
+        }
+        body::-webkit-scrollbar { display: none; }
+
+        /* Cinematic Film Grain (Light Mode) */
+        .film-grain {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Glass & Lighting for Light Theme */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.03);
+        }
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Anti-Gravity Continuous Animations */
+        @keyframes float-slow {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(1deg); }
+        }
+        @keyframes float-medium {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(-1deg); }
+        }
+        @keyframes float-fast {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .anti-grav-1 { animation: float-slow 8s ease-in-out infinite; }
+        .anti-grav-2 { animation: float-medium 6s ease-in-out infinite; }
+        .anti-grav-3 { animation: float-fast 4s ease-in-out infinite; }
+
+        /* Project Card Image Hover */
+        .project-img-wrapper { overflow: hidden; }
+        .project-img { transition: transform 1.5s cubic-bezier(0.19, 1, 0.22, 1); }
+        .project-card:hover .project-img { transform: scale(1.05); }
+
+        /* Form Inputs */
+        input:focus, textarea:focus { border-color: #C5A059; box-shadow: 0 5px 15px rgba(197, 160, 89, 0.1); outline: none; }
+        
+        /* Loader */
+        .loader {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="antialiased font-sans selection:bg-gold-500 selection:text-white">
+
+    <!-- Cinematic Grain Layer -->
+    <div class="film-grain"></div>
+    <div id="toast-container" class="fixed bottom-8 right-8 z-[100] flex flex-col gap-4"></div>
+
+    <!-- Transparent Navbar -->
+    <nav class="fixed w-full z-50 transition-all duration-500 glass-panel border-none shadow-none bg-transparent" id="navbar">
+        <div class="max-w-[1400px] mx-auto px-6 lg:px-10">
+            <div class="flex items-center justify-between h-28">
+                <!-- Logo -->
+                <a href="#" class="font-serif text-3xl text-espresso-900 tracking-[0.1em] uppercase flex flex-col anti-grav-3 relative z-[70]">
+                    <span class="drop-shadow-sm">Vishwakarma</span>
+                    <span class="text-[9px] text-gold-500 tracking-[0.4em] font-sans mt-1 font-medium">Interior Work</span>
+                </a>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-12 items-center bg-cream-100/50 px-8 py-3 rounded-full backdrop-blur-md border border-white shadow-sm">
+                    <a href="#specialty" class="text-xs tracking-[0.2em] uppercase text-espresso-600 hover:text-gold-500 transition-colors font-medium">Philosophy</a>
+                    <a href="#portfolio" class="text-xs tracking-[0.2em] uppercase text-espresso-600 hover:text-gold-500 transition-colors font-medium">Portfolio</a>
+                    <a href="#contact" class="text-xs tracking-[0.2em] uppercase text-espresso-600 hover:text-gold-500 transition-colors font-medium">Connect</a>
+                    <button class="btn-open-admin-login text-espresso-600/50 hover:text-gold-500 transition-colors ml-4 hover:rotate-12 duration-300" title="Admin Access">
+                        <i class="ph ph-lock-key text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button (Hamburger) -->
+                <button id="mobile-menu-toggle" class="md:hidden text-espresso-900 relative z-[70] p-2 focus:outline-none">
+                    <i class="ph ph-list text-3xl transition-transform duration-300" id="mobile-icon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="fixed inset-0 bg-cream-400/98 backdrop-blur-2xl z-[60] hidden flex-col items-center justify-center opacity-0 transition-opacity duration-500" data-lenis-prevent>
+        <div class="flex flex-col items-center space-y-10 text-center">
+            <a href="#specialty" class="mobile-link text-4xl font-serif text-espresso-900 hover:text-gold-500 transition-colors">Philosophy</a>
+            <a href="#portfolio" class="mobile-link text-4xl font-serif text-espresso-900 hover:text-gold-500 transition-colors">Portfolio</a>
+            <a href="#contact" class="mobile-link text-4xl font-serif text-espresso-900 hover:text-gold-500 transition-colors">Connect</a>
+            
+            <div class="w-20 h-[1px] bg-espresso-900/20 my-6"></div>
+            
+            <!-- Admin Lock Inside Mobile Menu -->
+            <button class="btn-open-admin-login flex items-center gap-3 text-espresso-600 hover:text-gold-500 transition-colors uppercase tracking-[0.2em] text-xs font-semibold bg-white/50 px-6 py-3 rounded-full border border-white">
+                <i class="ph ph-lock-key text-xl"></i> System Access
+            </button>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0 bg-cream-400" id="hero-bg-container">
+            <img src="https://images.unsplash.com/photo-1600607687959-ce8a6c25118c?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" 
+                 alt="Luxury Colorful Interior" 
+                 class="w-full h-[120%] object-cover object-center opacity-80" id="hero-image">
+            <div class="absolute inset-0 bg-gradient-to-b from-cream-400/20 via-cream-400/60 to-cream-400"></div>
+        </div>
+        
+        <div class="relative z-10 text-center px-4 max-w-6xl mx-auto w-full flex flex-col items-center pt-20">
+            <div class="gsap-hero-item overflow-hidden mb-6 bg-white/40 px-6 py-2 rounded-full backdrop-blur-sm border border-white/60">
+                <p class="text-espresso-800 tracking-[0.4em] uppercase text-xs md:text-sm font-medium">Crafting Colorful Spaces</p>
+            </div>
+            
+            <div class="gsap-hero-item overflow-hidden w-full drop-shadow-md">
+                <h1 class="text-6xl md:text-8xl lg:text-[130px] font-serif text-espresso-900 leading-[0.9] tracking-tighter anti-grav-1">
+                    Living <br> <span class="italic text-gold-500">Masterpieces.</span>
+                </h1>
+            </div>
+            
+            <div class="gsap-hero-item mt-10">
+                <p class="text-espresso-600 text-lg md:text-2xl font-light max-w-2xl mx-auto tracking-wide drop-shadow-sm">
+                    Experience interiors that blend vibrant energy with gravity-defying elegance.
+                </p>
+            </div>
+
+            <div class="gsap-hero-item mt-16 anti-grav-2">
+                <a href="#specialty" class="group relative inline-flex items-center justify-center px-10 py-5 overflow-hidden rounded-full border border-espresso-900 hover:border-gold-500 transition-colors duration-500 bg-espresso-900">
+                    <span class="absolute w-0 h-0 transition-all duration-500 ease-out bg-gold-400 rounded-full group-hover:w-72 group-hover:h-72 opacity-20"></span>
+                    <span class="relative text-xs tracking-[0.3em] uppercase text-white group-hover:text-gold-400 transition-colors">Discover the Craft</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEW SECTION: The Vishwakarma Specialty (The Article) -->
+    <section id="specialty" class="py-40 relative z-10 overflow-hidden">
+        <div class="glow-orb w-[600px] h-[600px] bg-gold-400/20 top-1/2 left-[-200px] transform -translate-y-1/2"></div>
+        <div class="glow-orb w-[500px] h-[500px] bg-white right-[-100px] top-20"></div>
+
+        <div class="max-w-[1200px] mx-auto px-6 lg:px-10 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+                
+                <!-- Floating Imagery -->
+                <div class="lg:col-span-5 relative h-[600px] hidden lg:block">
+                    <div class="absolute top-0 right-0 w-[80%] h-[70%] rounded-t-full overflow-hidden shadow-2xl anti-grav-1 border-4 border-white">
+                        <img src="https://images.unsplash.com/photo-1618220179428-22790b46a0eb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover">
+                    </div>
+                    <div class="absolute bottom-10 left-0 w-[60%] h-[50%] rounded-b-full overflow-hidden shadow-xl anti-grav-2 border-4 border-white z-10">
+                        <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover">
+                    </div>
+                    <div class="absolute top-1/2 left-1/2 w-32 h-32 bg-gold-400 rounded-full mix-blend-multiply blur-2xl opacity-50 anti-grav-3"></div>
+                </div>
+
+                <!-- The Article Text -->
+                <div class="lg:col-span-7 gsap-article">
+                    <p class="text-gold-500 tracking-[0.3em] text-xs uppercase mb-4 font-semibold">The Vishwakarma Signature</p>
+                    <h2 class="font-serif text-5xl md:text-6xl text-espresso-900 tracking-tight mb-10 leading-tight">
+                        Mastery in <span class="italic text-gold-500">Every Detail.</span>
+                    </h2>
+                    
+                    <div class="space-y-8 text-espresso-800 font-light text-lg md:text-xl leading-relaxed">
+                        <p class="anti-grav-3">
+                            At Vishwakarma Interior Work, we don't just decorate spaces; we breathe life into them. Inspired by the divine architect of the universe, our work bridges the gap between timeless craftsmanship and contemporary luxury. We believe your space should be a mirror to your highest aspirations.
+                        </p>
+                        <p class="anti-grav-2">
+                            Our absolute specialty lies in creating bespoke, colorful environments that reflect your unique persona. From precision-crafted woodwork to harmonious spatial planning, we ensure every inch of your home or commercial space is an epitome of elegance, vibrant comfort, and uncompromising structural quality.
+                        </p>
+                        <div class="glass-panel p-8 rounded-2xl border-l-4 border-l-gold-500 anti-grav-1 mt-10">
+                            <p class="font-serif italic text-2xl text-espresso-900">
+                                "We source the finest materials and employ master artisans to deliver finishes that are not only visually stunning but built to endure generations."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Dynamic Portfolio Section -->
+    <section id="portfolio" class="py-40 relative z-10">
+        <div class="glow-orb w-[800px] h-[800px] bg-white top-0 right-0"></div>
+        
+        <div class="max-w-[1400px] mx-auto px-6 lg:px-10 relative z-10">
+            <div class="mb-24 flex flex-col md:flex-row justify-between items-end gap-10 gsap-section-title">
+                <div>
+                    <p class="text-gold-500 tracking-[0.3em] text-xs uppercase mb-4 font-semibold">Curated Exhibition</p>
+                    <h2 class="font-serif text-5xl md:text-7xl text-espresso-900 tracking-tight">Our Masterpieces</h2>
+                </div>
+                <div class="w-full md:w-1/3 h-[1px] bg-espresso-900/10 relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gold-400 w-1/3 animate-[slide_3s_ease-in-out_infinite]"></div>
+                </div>
+            </div>
+
+            <!-- DYNAMIC GRID -->
+            <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-32">
+                <div class="col-span-full text-center py-32 text-espresso-600 font-light glass-panel rounded-3xl">
+                    <div class="loader !border-t-gold-500 mx-auto mb-6"></div>
+                    <p class="tracking-widest uppercase text-xs font-medium">Synchronizing Gallery...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-40 relative z-10 overflow-hidden bg-espresso-900 rounded-t-[4rem] shadow-[0_-20px_50px_rgba(0,0,0,0.1)]">
+        <div class="glow-orb w-[800px] h-[800px] bg-gold-400/10 bottom-[-400px] right-[-200px]"></div>
+        
+        <div class="max-w-[1400px] mx-auto px-6 lg:px-10 relative">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+                
+                <div class="gsap-contact-info">
+                    <h2 class="font-serif text-5xl md:text-7xl text-cream-100 mb-8 tracking-tight anti-grav-2">Let's Create <br> <span class="italic text-gold-400">Together.</span></h2>
+                    <p class="text-cream-400 text-lg mb-12 font-light leading-relaxed max-w-md">
+                        Initiate a conversation directly on WhatsApp. Our design architects are ready to visualize your colorful new space.
+                    </p>
+                    <div class="space-y-6 text-cream-100 font-light tracking-wide">
+                        <p class="flex items-center gap-4 bg-white/5 p-4 rounded-full w-fit"><i class="ph ph-phone text-gold-400 text-xl"></i> +91 9967929551</p>
+                        <p class="flex items-center gap-4 bg-white/5 p-4 rounded-full w-fit"><i class="ph ph-phone text-gold-400 text-xl"></i> +91 9920929551</p>
+                    </div>
+                </div>
+
+                <div class="bg-cream-100 p-10 md:p-14 rounded-[2rem] shadow-2xl gsap-contact-form anti-grav-1 relative">
+                    <form id="contact-form" class="space-y-8 relative z-10">
+                        <div class="relative overflow-hidden">
+                            <label class="text-xs tracking-widest uppercase text-espresso-600 mb-1 block">Full Name</label>
+                            <input type="text" id="contact-name" required placeholder="John Doe" 
+                                class="w-full bg-transparent border-b-2 border-espresso-900/10 text-espresso-900 pb-3 text-xl placeholder-espresso-900/30 transition-all font-light">
+                        </div>
+                        <div class="relative overflow-hidden">
+                            <label class="text-xs tracking-widest uppercase text-espresso-600 mb-1 block">Phone Number</label>
+                            <input type="tel" id="contact-phone" required placeholder="+91 00000 00000" 
+                                class="w-full bg-transparent border-b-2 border-espresso-900/10 text-espresso-900 pb-3 text-xl placeholder-espresso-900/30 transition-all font-light">
+                        </div>
+                        <div class="relative overflow-hidden">
+                            <label class="text-xs tracking-widest uppercase text-espresso-600 mb-1 block">Project Details</label>
+                            <textarea id="contact-work" required rows="3" placeholder="Tell us about your vision..." 
+                                class="w-full bg-transparent border-b-2 border-espresso-900/10 text-espresso-900 pb-3 text-xl placeholder-espresso-900/30 transition-all font-light resize-none mt-2"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-[#25D366] text-white font-semibold tracking-[0.1em] uppercase py-5 rounded-xl hover:bg-[#20bd5a] transition-all hover:shadow-[0_10px_30px_rgba(37,211,102,0.3)] flex items-center justify-center gap-3">
+                            <i class="ph ph-whatsapp-logo text-2xl"></i> Connect on WhatsApp
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+        
+        <div class="text-center mt-32 pb-10 text-cream-400/50 text-sm font-light">
+            &copy; <span id="year"></span> Vishwakarma Interior Work. Masterfully Crafted.
+        </div>
+    </section>
+
+    <!-- ================= ADMIN DASHBOARD & MODALS ================= -->
+
+    <!-- Admin Login -->
+    <div id="modal-admin-login" class="fixed inset-0 z-[100] bg-cream-400/90 backdrop-blur-xl hidden items-center justify-center opacity-0 transition-opacity duration-500">
+        <div class="bg-white p-12 rounded-[2rem] shadow-2xl max-w-sm w-full mx-4 border border-cream-600 relative transform translate-y-10 transition-transform duration-500" id="admin-login-box">
+            <button class="close-admin-login absolute top-6 right-6 text-espresso-600 hover:text-espresso-900 hover:rotate-90 transition-all"><i class="ph ph-x text-2xl"></i></button>
+            <div class="text-center mb-10">
+                <div class="w-20 h-20 bg-cream-400 rounded-full flex items-center justify-center mx-auto mb-6 anti-grav-3">
+                    <i class="ph ph-fingerprint text-4xl text-gold-500"></i>
+                </div>
+                <h3 class="font-serif text-2xl text-espresso-900">System Access</h3>
+            </div>
+            <form id="form-admin-login" class="space-y-6">
+                <input type="password" id="admin-password" required placeholder="Passcode" 
+                    class="w-full bg-cream-400/50 border border-cream-600 text-espresso-900 px-5 py-4 rounded-xl text-center tracking-[0.3em] font-medium focus:border-gold-500 outline-none">
+                <button type="submit" class="w-full bg-espresso-900 text-white font-medium py-4 rounded-xl uppercase tracking-widest hover:bg-espresso-800 transition-colors shadow-lg shadow-espresso-900/20">
+                    Authenticate
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard (Fullscreen) -->
+    <div id="admin-dashboard" class="fixed inset-0 z-[90] bg-cream-400 hidden flex-col" data-lenis-prevent>
+        <div class="bg-white px-8 py-6 flex justify-between items-center z-10 sticky top-0 shadow-sm border-b border-cream-600">
+            <div class="font-serif text-2xl text-espresso-900 flex items-center gap-3">
+                <i class="ph ph-faders text-gold-500"></i> Control Center
+            </div>
+            <button id="btn-close-admin" class="text-espresso-600 hover:text-espresso-900 flex items-center gap-2 uppercase tracking-widest text-xs font-semibold bg-cream-600/50 px-4 py-2 rounded-full">
+                Exit <i class="ph ph-sign-out text-lg"></i>
+            </button>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto p-6 md:p-12">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-12">
+                <!-- Add Project -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white p-8 rounded-[2rem] shadow-xl border border-cream-600 sticky top-6">
+                        <h3 class="text-xl font-serif text-espresso-900 mb-8 flex items-center gap-2"><i class="ph ph-plus-circle text-gold-500"></i> New Exhibit</h3>
+                        <form id="form-add-project" class="space-y-6">
+                            <div>
+                                <label class="text-xs uppercase tracking-widest text-espresso-600 mb-2 block">Project Name *</label>
+                                <input type="text" id="proj-name" required class="w-full bg-cream-400/50 border border-cream-600 text-espresso-900 px-5 py-4 rounded-xl font-medium focus:border-gold-500 transition-colors outline-none">
+                            </div>
+                            <div>
+                                <label class="text-xs uppercase tracking-widest text-espresso-600 mb-2 block">Price Detail (Optional)</label>
+                                <input type="text" id="proj-price" placeholder="e.g. ₹ 15 Lakhs" class="w-full bg-cream-400/50 border border-cream-600 text-espresso-900 px-5 py-4 rounded-xl font-medium focus:border-gold-500 transition-colors outline-none">
+                            </div>
+                            <div>
+                                <div class="border-2 border-dashed border-cream-600 bg-cream-400/30 rounded-2xl p-8 text-center cursor-pointer hover:border-gold-500 transition-colors group" onclick="document.getElementById('proj-images').click()">
+                                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm group-hover:scale-110 transition-transform">
+                                        <i class="ph ph-upload-simple text-2xl text-espresso-600 group-hover:text-gold-500 transition-colors"></i>
+                                    </div>
+                                    <p class="text-sm text-espresso-600 font-medium">Select up to 10 images</p>
+                                    <input type="file" id="proj-images" multiple accept="image/*" class="hidden">
+                                </div>
+                                <div id="image-preview-container" class="mt-4 grid grid-cols-4 gap-3"></div>
+                            </div>
+                            <button type="submit" id="btn-save-project" class="w-full bg-gold-500 text-white font-semibold py-4 rounded-xl uppercase tracking-widest hover:bg-gold-400 transition-colors shadow-lg shadow-gold-500/30">
+                                Publish to Gallery
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Project List -->
+                <div class="lg:col-span-2">
+                    <h3 class="text-2xl font-serif text-espresso-900 mb-8 border-b border-cream-600 pb-4">Gallery Database</h3>
+                    <div id="admin-projects-list" class="space-y-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cinematic Image Viewer Modal (Kept dark for cinematic photo viewing) -->
+    <div id="image-viewer-modal" class="fixed inset-0 z-[110] bg-[#111111]/98 backdrop-blur-2xl hidden flex-col" data-lenis-prevent>
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-white/5 to-transparent pointer-events-none"></div>
+        
+        <div class="flex justify-between items-start p-8 md:p-12 text-white absolute top-0 w-full z-10">
+            <div>
+                <h3 id="viewer-title" class="font-serif text-3xl md:text-5xl tracking-tight mb-2 drop-shadow-lg text-white"></h3>
+                <p id="viewer-price" class="text-gold-400 tracking-[0.2em] text-sm uppercase font-light"></p>
+            </div>
+            <div class="flex items-center gap-8">
+                <span id="viewer-counter" class="text-white/50 tracking-[0.3em] text-sm font-sans"></span>
+                <button id="btn-close-viewer" class="text-white/50 hover:text-white transition-all hover:rotate-90 bg-white/10 p-3 rounded-full backdrop-blur-md">
+                    <i class="ph ph-x text-2xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="flex-1 flex items-center justify-center relative w-full h-full p-4">
+            <button id="btn-prev-img" class="absolute left-4 md:left-12 text-white/30 hover:text-white p-4 z-10 transition-colors">
+                <i class="ph ph-caret-left text-5xl md:text-7xl font-light"></i>
+            </button>
+            
+            <img id="viewer-main-img" src="" alt="View" class="max-w-[90%] max-h-[85vh] object-contain transition-all duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] opacity-0 scale-95 shadow-2xl">
+            
+            <button id="btn-next-img" class="absolute right-4 md:right-12 text-white/30 hover:text-white p-4 z-10 transition-colors">
+                <i class="ph ph-caret-right text-5xl md:text-7xl font-light"></i>
+            </button>
+        </div>
+
+        <div id="viewer-thumbnails" class="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex items-center gap-3 px-6 py-4 bg-black/50 backdrop-blur-xl rounded-full overflow-x-auto max-w-[90vw] border border-white/10">
+            <!-- Thumbnails injected by JS -->
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT & ANIMATION LOGIC ================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // 1. Initialize Lenis (Buttery Smooth Scroll)
+        const lenis = new Lenis({
+            duration: 1.5,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), 
+            direction: 'vertical',
+            gestureDirection: 'vertical',
+            smooth: true,
+            mouseMultiplier: 1,
+            smoothTouch: false,
+            touchMultiplier: 2,
+            infinite: false,
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // 2. Initialize GSAP & ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+
+        gsap.to("#hero-image", { yPercent: 30, ease: "none", scrollTrigger: { trigger: "#home", start: "top top", end: "bottom top", scrub: true } });
+        gsap.fromTo(".gsap-hero-item", { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 1.5, stagger: 0.2, ease: "power4.out", delay: 0.2 });
+        gsap.fromTo(".gsap-article", { x: 50, opacity: 0 }, { x: 0, opacity: 1, duration: 1.5, ease: "power3.out", scrollTrigger: { trigger: "#specialty", start: "top 70%" } });
+        gsap.fromTo(".gsap-section-title", { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 1.5, ease: "power3.out", scrollTrigger: { trigger: "#portfolio", start: "top 80%" } });
+        gsap.fromTo(".gsap-contact-info", { x: -50, opacity: 0 }, { x: 0, opacity: 1, duration: 1.5, ease: "power3.out", scrollTrigger: { trigger: "#contact", start: "top 75%" }});
+        gsap.fromTo(".gsap-contact-form", { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 1.5, ease: "power3.out", scrollTrigger: { trigger: "#contact", start: "top 75%" }});
+
+        // 3. Mobile Menu Toggle Logic
+        const mobileToggle = document.getElementById('mobile-menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileIcon = document.getElementById('mobile-icon');
+        let isMenuOpen = false;
+
+        mobileToggle.addEventListener('click', () => {
+            isMenuOpen = !isMenuOpen;
+            if (isMenuOpen) {
+                lenis.stop();
+                mobileMenu.classList.remove('hidden');
+                mobileMenu.classList.add('flex');
+                setTimeout(() => mobileMenu.classList.remove('opacity-0'), 10);
+                mobileIcon.classList.replace('ph-list', 'ph-x');
+            } else {
+                lenis.start();
+                mobileMenu.classList.add('opacity-0');
+                setTimeout(() => { mobileMenu.classList.add('hidden'); mobileMenu.classList.remove('flex'); }, 500);
+                mobileIcon.classList.replace('ph-x', 'ph-list');
+            }
+        });
+
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => { if (isMenuOpen) mobileToggle.click(); });
+        });
+
+        // 4. UI Utilities
+        const showToast = (msg, isError = false) => {
+            const cont = document.getElementById('toast-container');
+            const t = document.createElement('div');
+            t.className = `bg-white px-6 py-4 rounded-xl text-sm tracking-wide font-medium border ${isError ? 'text-red-500 border-red-200' : 'text-gold-500 border-gold-400/30'} flex items-center gap-3 transform translate-x-full transition-transform duration-500 shadow-2xl z-[999]`;
+            t.innerHTML = `<i class="ph ${isError ? 'ph-warning-circle' : 'ph-check-circle'} text-xl"></i> ${msg}`;
+            cont.appendChild(t);
+            setTimeout(() => t.classList.remove('translate-x-full'), 50);
+            setTimeout(() => { t.classList.add('translate-x-full'); setTimeout(() => t.remove(), 500); }, 4000);
+        };
+
+        document.getElementById('contact-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = `*Cinematic Inquiry*\n\n*Name:* ${document.getElementById('contact-name').value}\n*Phone:* ${document.getElementById('contact-phone').value}\n*Vision:* ${document.getElementById('contact-work').value}`;
+            window.open(`https://wa.me/919967929551?text=${encodeURIComponent(text)}`, '_blank');
+        });
+
+        // 5. Firebase Logic (Exact config provided)
+        const firebaseConfig = {
+            apiKey: "AIzaSyCJMN2QpflVxaCM9as36y3HABDNoO6HyH0",
+            authDomain: "interior-work-11e96.firebaseapp.com",
+            databaseURL: "https://interior-work-11e96-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "interior-work-11e96",
+            storageBucket: "interior-work-11e96.firebasestorage.app",
+            messagingSenderId: "581436960692",
+            appId: "1:581436960692:web:6ba130168abf1432f80ce1",
+            measurementId: "G-J2M2ZKN43T"
+        };
+        
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appIdStr = 'vishwakarma-interior';
+        
+        let projectsData = [];
+
+        signInAnonymously(auth).catch(err => console.error("Auth Fail", err));
+        onAuthStateChanged(auth, (user) => { if (user) listenToProjects(user); });
+
+        function listenToProjects(user) {
+            const q = collection(db, 'artifacts', appIdStr, 'public', 'data', 'projects');
+            onSnapshot(q, (snapshot) => {
+                projectsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                projectsData.sort((a, b) => (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0));
+                renderPublicProjects();
+                renderAdminProjects();
+            });
+        }
+
+        // --- RENDER DYNAMIC PORTFOLIO ---
+        function renderPublicProjects() {
+            const grid = document.getElementById('projects-grid');
+            if (projectsData.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-32 text-espresso-600/50 font-light italic glass-panel rounded-[2rem]">The gallery is currently being curated.</div>`;
+                return;
+            }
+
+            const html = projectsData.map((proj, i) => {
+                const cover = proj.images?.[0] || '';
+                const marginClass = i % 2 !== 0 ? 'md:mt-32' : ''; 
+                
+                return `
+                <div class="gsap-project-card project-card relative cursor-pointer group ${marginClass} anti-grav-${(i%3)+1}" 
+                     onclick="window.openProject('${proj.id}')">
+                    <div class="project-img-wrapper relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-cream-600 shadow-[0_20px_50px_rgba(0,0,0,0.08)] border-4 border-white">
+                        ${cover ? `<img src="${cover}" class="project-img w-full h-full object-cover">` : ''}
+                        
+                        <div class="absolute inset-0 bg-gradient-to-t from-espresso-900/90 via-espresso-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 z-10"></div>
+                        
+                        <div class="absolute inset-0 p-8 flex flex-col justify-end z-20 translate-y-10 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-700 ease-[cubic-bezier(0.19,1,0.22,1)]">
+                            <h3 class="font-serif text-3xl md:text-4xl text-white mb-2 drop-shadow-lg">${proj.name}</h3>
+                            <div class="flex justify-between items-center w-full">
+                                ${proj.price ? `<span class="text-gold-400 tracking-[0.2em] text-xs uppercase font-medium shadow-black">${proj.price}</span>` : '<span></span>'}
+                                <span class="text-white/80 text-xs tracking-widest italic border-b border-white/40 pb-1">Explore</span>
+                            </div>
+                        </div>
+                        
+                        ${proj.images?.length > 1 ? `
+                        <div class="absolute top-6 right-6 z-20 text-xs tracking-widest text-espresso-900 font-semibold bg-white/80 backdrop-blur-md px-4 py-2 rounded-full shadow-lg border border-white">
+                            ${proj.images.length} frames
+                        </div>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+
+            grid.innerHTML = html;
+            setTimeout(() => {
+                ScrollTrigger.refresh();
+                gsap.utils.toArray('.gsap-project-card').forEach((card) => {
+                    gsap.fromTo(card, { y: 150, opacity: 0 }, { y: 0, opacity: 1, duration: 1.8, ease: "power4.out", scrollTrigger: { trigger: card, start: "top 85%" } });
+                });
+            }, 100);
+        }
+
+        function renderAdminProjects() {
+            const list = document.getElementById('admin-projects-list');
+            if (projectsData.length === 0) {
+                 list.innerHTML = `<div class="bg-white p-6 rounded-2xl text-center text-espresso-600/50 border border-cream-600">No projects added.</div>`;
+                 return;
+            }
+            list.innerHTML = projectsData.map(proj => `
+                <div class="bg-white p-4 rounded-2xl flex items-center gap-6 group hover:border-gold-500 border border-cream-600 transition-colors shadow-sm">
+                    <div class="w-20 h-20 rounded-xl overflow-hidden bg-cream-400 flex-shrink-0">
+                        ${proj.images?.[0] ? `<img src="${proj.images[0]}" class="w-full h-full object-cover">` : ''}
+                    </div>
+                    <div class="flex-grow">
+                        <h4 class="text-espresso-900 font-bold text-lg">${proj.name}</h4>
+                        <p class="text-espresso-600 text-sm mt-1 font-medium">${proj.images?.length || 0} Assets ${proj.price ? ` | ${proj.price}` : ''}</p>
+                    </div>
+                    <button onclick="window.deleteProject('${proj.id}')" class="text-espresso-600/50 hover:text-red-500 bg-cream-400/50 hover:bg-red-50 p-3 rounded-full transition-colors">
+                        <i class="ph ph-trash text-2xl"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // 6. Admin Login & Dashboard 
+        const mLogin = document.getElementById('modal-admin-login');
+        const dash = document.getElementById('admin-dashboard');
+        
+        document.querySelectorAll('.btn-open-admin-login').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (isMenuOpen) mobileToggle.click(); // Close mobile menu if open
+                lenis.stop();
+                mLogin.classList.remove('hidden'); mLogin.classList.add('flex');
+                setTimeout(() => { mLogin.classList.remove('opacity-0'); document.getElementById('admin-login-box').classList.remove('translate-y-10'); }, 10);
+            });
+        });
+        
+        const closeLogin = () => {
+            mLogin.classList.add('opacity-0'); document.getElementById('admin-login-box').classList.add('translate-y-10');
+            setTimeout(() => { mLogin.classList.add('hidden'); mLogin.classList.remove('flex'); lenis.start(); }, 500);
+        };
+        document.querySelector('.close-admin-login').onclick = closeLogin;
+
+        document.getElementById('form-admin-login').onsubmit = (e) => {
+            e.preventDefault();
+            if (document.getElementById('admin-password').value === 'Iamadmin') {
+                closeLogin();
+                dash.classList.remove('hidden'); dash.classList.add('flex');
+                lenis.stop(); // Stop scroll behind modal
+            } else showToast("Incorrect Passcode", true);
+        };
+
+        document.getElementById('btn-close-admin').onclick = () => {
+            dash.classList.add('hidden'); dash.classList.remove('flex');
+            lenis.start();
+        };
+
+        // 7. Project Upload Logic (Compression - WITH HANG FIX)
+        let uploadFiles = [];
+        const compressImage = (file) => new Promise((resolve, reject) => {
+            const r = new FileReader(); 
+            r.readAsDataURL(file);
+            r.onload = e => {
+                const img = new Image(); 
+                img.src = e.target.result;
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let w = img.width, h = img.height;
+                    if(w > h && w > 800) { h *= 800/w; w = 800; }
+                    else if(h > 800) { w *= 800/h; h = 800; }
+                    canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    resolve(canvas.toDataURL('image/jpeg', 0.6));
+                };
+                img.onerror = () => reject(new Error("Failed to process image file."));
+            };
+            r.onerror = () => reject(new Error("Failed to read the file."));
+        });
+
+        const fileIn = document.getElementById('proj-images');
+        const prevCon = document.getElementById('image-preview-container');
+        fileIn.onchange = e => {
+            const files = Array.from(e.target.files);
+            if(files.length > 10) return showToast("10 Images Max allowed", true);
+            uploadFiles = files;
+            prevCon.innerHTML = files.map(f => `<div class="aspect-square rounded-xl overflow-hidden border-2 border-cream-600 shadow-sm"><img src="${URL.createObjectURL(f)}" class="w-full h-full object-cover"></div>`).join('');
+        };
+
+        document.getElementById('form-add-project').onsubmit = async (e) => {
+            e.preventDefault();
+            if(!uploadFiles.length) return showToast("At least 1 image is required", true);
+            
+            // Check Database Auth connection
+            if(!auth.currentUser) return showToast("Database disconnected. Refresh or check rules.", true);
+
+            const btn = document.getElementById('btn-save-project');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<div class="loader !border-white !border-t-transparent mx-auto"></div>`; 
+            btn.disabled = true;
+
+            try {
+                const b64s = await Promise.all(uploadFiles.map(compressImage));
+                
+                await addDoc(collection(db, 'artifacts', appIdStr, 'public', 'data', 'projects'), {
+                    name: document.getElementById('proj-name').value,
+                    price: document.getElementById('proj-price').value,
+                    images: b64s, 
+                    createdAt: serverTimestamp()
+                });
+                
+                showToast("Exhibit Successfully Published!");
+                e.target.reset(); 
+                uploadFiles = []; 
+                prevCon.innerHTML = '';
+            } catch (err) { 
+                console.error("Upload Error:", err);
+                if(err.message && err.message.includes("large")) {
+                    showToast("Files too large to save. Try fewer images.", true);
+                } else if(err.message && err.message.includes("permission")) {
+                    showToast("Permission Denied. Check Firebase Rules.", true);
+                } else {
+                    showToast("Upload Failed. Check connection.", true);
+                }
+            } finally { 
+                btn.innerHTML = originalText; 
+                btn.disabled = false; 
+            }
+        };
+
+        window.deleteProject = async (id) => {
+            try { await deleteDoc(doc(db, 'artifacts', appIdStr, 'public', 'data', 'projects', id)); showToast("Project Removed from Gallery"); } 
+            catch { showToast("Failed to delete", true); }
+        };
+
+        // 8. Cinematic Image Viewer Carousel (Dark mode for focus)
+        let vImgs = [], vIdx = 0;
+        const vModal = document.getElementById('image-viewer-modal');
+        const vMain = document.getElementById('viewer-main-img');
+        const vThumbs = document.getElementById('viewer-thumbnails');
+
+        window.openProject = (id) => {
+            const p = projectsData.find(x => x.id === id);
+            if(!p?.images?.length) return;
+            vImgs = p.images; vIdx = 0;
+            document.getElementById('viewer-title').textContent = p.name;
+            document.getElementById('viewer-price').textContent = p.price || '';
+            
+            vThumbs.innerHTML = vImgs.length > 1 ? vImgs.map((src, i) => `
+                <div onclick="window.setVIdx(${i})" class="w-14 h-14 rounded-full overflow-hidden cursor-pointer border-2 transition-all duration-300 shadow-md ${i===0?'border-gold-400':'border-transparent opacity-50 hover:opacity-100'}">
+                    <img src="${src}" class="w-full h-full object-cover">
+                </div>
+            `).join('') : '';
+
+            lenis.stop();
+            vModal.classList.remove('hidden'); vModal.classList.add('flex');
+            updateV();
+        };
+
+        window.setVIdx = i => { vIdx = i; updateV(); };
+        const updateV = () => {
+            vMain.style.opacity = '0'; vMain.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                vMain.src = vImgs[vIdx];
+                vMain.style.opacity = '1'; vMain.style.transform = 'scale(1)';
+                document.getElementById('viewer-counter').textContent = `0${vIdx+1} — 0${vImgs.length}`;
+                
+                if(vImgs.length > 1) Array.from(vThumbs.children).forEach((t, i) => {
+                    t.className = `w-14 h-14 rounded-full overflow-hidden cursor-pointer border-2 transition-all duration-300 shadow-md ${i===vIdx?'border-gold-400 scale-110':'border-transparent opacity-50 hover:opacity-100'}`;
+                    if(i===vIdx) t.scrollIntoView({behavior:'smooth', inline:'center'});
+                });
+            }, 300); // Wait for transition
+        };
+
+        document.getElementById('btn-close-viewer').onclick = () => { vModal.classList.add('hidden'); vModal.classList.remove('flex'); lenis.start(); };
+        document.getElementById('btn-prev-img').onclick = () => { if(vImgs.length>1) { vIdx = (vIdx-1+vImgs.length)%vImgs.length; updateV(); }};
+        document.getElementById('btn-next-img').onclick = () => { if(vImgs.length>1) { vIdx = (vIdx+1)%vImgs.length; updateV(); }};
+
+    </script>
+</body>
+</html>
+
